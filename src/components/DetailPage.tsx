@@ -12,6 +12,7 @@ import {
   ChevronRight,
   RotateCcw,
   Navigation,
+  Sun,
 } from 'lucide-react';
 import type { Destination, TripPreferences, RankedDestination, ScoreBreakdown } from '@/types';
 import { rankDestinations } from '@/lib/ranking';
@@ -112,7 +113,7 @@ export function DetailPage({
 
           {/* Formula display */}
           <div className="bg-[#f0f7f0] rounded-xl p-4 mb-5 font-mono text-xs text-[#4a5d52]">
-            {scores.final_score.toFixed(1)} = (0.35 × {scores.preference_match.toFixed(1)}) + (0.30 × {scores.appreciation_gap.toFixed(1)}) + (0.20 × {scores.sustainability_score.toFixed(1)}) − (0.15 × {scores.crowd_pressure.toFixed(1)})
+            {scores.final_score.toFixed(1)} = (0.35 × {scores.preference_match.toFixed(1)}) + (0.25 × {scores.appreciation_gap.toFixed(1)}) + (0.15 × {scores.sustainability_score.toFixed(1)}) − (0.15 × {scores.crowd_pressure.toFixed(1)}) + (0.10 × {scores.seasonal_fit.toFixed(1)})
           </div>
 
           {/* Component bars */}
@@ -130,7 +131,7 @@ export function DetailPage({
               value={scores.appreciation_gap}
               color="bg-[#40916c]"
               icon={<Eye className="w-4 h-4" />}
-              weight="30%"
+              weight="25%"
               description={`Quality ${dest.quality_score} − (Popularity ${dest.popularity_score} / 2), normalized`}
             />
             <BigScoreBar
@@ -138,8 +139,20 @@ export function DetailPage({
               value={scores.sustainability_score}
               color="bg-[#52b788]"
               icon={<Leaf className="w-4 h-4" />}
-              weight="20%"
+              weight="15%"
               description="Eco-infrastructure, community involvement, carrying capacity"
+            />
+            <BigScoreBar
+              label={`Seasonal Fit — ${MONTH_NAMES[preferences.travelMonth - 1]}`}
+              value={scores.seasonal_fit}
+              color="bg-[#d4a017]"
+              icon={<Sun className="w-4 h-4" />}
+              weight="10%"
+              description={
+                scores.in_season
+                  ? `${MONTH_NAMES[preferences.travelMonth - 1]} is one of the best months to visit`
+                  : `Best months: ${dest.best_months.map((m) => MONTH_NAMES[Number(m) - 1].slice(0, 3)).join(', ')}`
+              }
             />
             <BigScoreBar
               label="Crowd Pressure"
@@ -408,6 +421,13 @@ function RecommendationReason({
   // Sustainability
   if (scores.sustainability_score >= 7) {
     reasons.push(`Strong sustainability profile (${scores.sustainability_score}/10) — eco-conscious infrastructure and community involvement make this a responsible choice.`);
+  }
+
+  // Seasonal fit
+  if (scores.in_season) {
+    reasons.push(`${MONTH_NAMES[prefs.travelMonth - 1]} falls within this destination's best months (${dest.best_months.map((m) => MONTH_NAMES[Number(m) - 1].slice(0, 3)).join(', ')}) — you'll experience it at its finest.`);
+  } else {
+    reasons.push(`${MONTH_NAMES[prefs.travelMonth - 1]} is off-season here. The best months are ${dest.best_months.map((m) => MONTH_NAMES[Number(m) - 1].slice(0, 3)).join(', ')} — consider shifting your dates or choosing a seasonally better destination.`);
   }
 
   // Crowd pressure

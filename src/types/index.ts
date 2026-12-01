@@ -44,6 +44,8 @@ export interface ScoreBreakdown {
   appreciation_gap: number;
   sustainability_score: number;
   crowd_pressure: number;
+  seasonal_fit: number;
+  in_season: boolean;
   final_score: number;
   badge: 'Hidden Gem' | 'Popular Choice' | 'Balanced Pick';
   crowd_level: 'Low' | 'Medium' | 'High';

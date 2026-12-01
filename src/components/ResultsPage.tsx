@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   MapPin,
-  Leaf,
   Users,
   TrendingUp,
   Eye,
@@ -13,6 +12,8 @@ import {
   Info,
   Calendar,
   Wallet,
+  Sun,
+  CloudRain,
 } from 'lucide-react';
 import type { Destination, TripPreferences, RankedDestination, ScoreBreakdown } from '@/types';
 import { rankDestinations, filterByRegion } from '@/lib/ranking';
@@ -88,7 +89,7 @@ export function ResultsPage({
           <div className="bg-[#1b4332] text-white rounded-2xl p-5 font-mono text-sm">
             <div className="mb-2 text-[#95d5b2] font-sans font-semibold">Ranking Formula:</div>
             <div className="leading-relaxed">
-              final_score = 0.35 × preference_match + 0.30 × appreciation_gap + 0.20 × sustainability_score − 0.15 × crowd_pressure
+              final_score = 0.35 × preference_match + 0.25 × appreciation_gap + 0.15 × sustainability_score − 0.15 × crowd_pressure + 0.10 × seasonal_fit
               <div className="mt-2 text-xs text-[#95d5b2]">
                 appreciation_gap = quality_score − (popularity_score / 2) → normalized to 0–10
               </div>
@@ -149,6 +150,18 @@ function BadgePill({ badge }: { badge: ScoreBreakdown['badge'] }) {
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold ${styles[badge]}`}>
       {icons[badge]} {badge}
+    </span>
+  );
+}
+
+function SeasonalPill({ inSeason, month }: { inSeason: boolean; month: string }) {
+  return inSeason ? (
+    <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-[#d4e9d4] text-[#2d6a4f]">
+      <Sun className="w-3.5 h-3.5" /> In season
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-[#fee2e2] text-[#991b1b]">
+      <CloudRain className="w-3.5 h-3.5" /> Off-season in {month.slice(0, 3)}
     </span>
   );
 }
@@ -224,6 +237,7 @@ function TopPickCard({ ranked, onClick }: { ranked: RankedDestination; onClick: 
             <ScoreBar label="Preference Match" value={scores.preference_match} color="bg-[#2d6a4f]" />
             <ScoreBar label="Appreciation Gap" value={scores.appreciation_gap} color="bg-[#40916c]" />
             <ScoreBar label="Sustainability" value={scores.sustainability_score} color="bg-[#52b788]" />
+            <ScoreBar label={`Seasonal Fit (${MONTH_NAMES[preferences.travelMonth - 1].slice(0, 3)})`} value={scores.seasonal_fit} color="bg-[#d4a017]" />
             <ScoreBar label="Crowd Pressure" value={scores.crowd_pressure} color="bg-[#b76e2d]" isNegative />
           </div>
 
@@ -236,10 +250,7 @@ function TopPickCard({ ranked, onClick }: { ranked: RankedDestination; onClick: 
             </div>
             <div className="flex flex-col items-end gap-1.5">
               <CrowdIndicator level={scores.crowd_level} score={scores.crowd_pressure} />
-              <div className="flex items-center gap-1.5">
-                <Leaf className="w-4 h-4 text-[#40916c]" />
-                <span className="text-xs font-medium text-[#2d6a4f]">Sustainability: {scores.sustainability_score.toFixed(1)}/10</span>
-              </div>
+              <SeasonalPill inSeason={scores.in_season} month={MONTH_NAMES[preferences.travelMonth - 1]} />
             </div>
           </div>
 
@@ -305,7 +316,10 @@ function DestinationCard({ ranked, index, onClick }: { ranked: RankedDestination
             <span className="font-display text-2xl font-bold text-[#2d6a4f]">{scores.final_score.toFixed(1)}</span>
             <span className="text-xs text-[#4a5d52]">/10</span>
           </div>
-          <CrowdIndicator level={scores.crowd_level} score={scores.crowd_pressure} />
+          <div className="flex items-center gap-1.5">
+            <SeasonalPill inSeason={scores.in_season} month={MONTH_NAMES[preferences.travelMonth - 1]} />
+            <CrowdIndicator level={scores.crowd_level} score={scores.crowd_pressure} />
+          </div>
         </div>
       </div>
     </div>
