@@ -1,4 +1,4 @@
-import { Mountain, ArrowRight, Compass, Leaf, TrendingDown, Sparkles } from 'lucide-react';
+import { Mountain, ArrowRight, Compass, Leaf, TrendingDown, Sparkles, Download } from 'lucide-react';
 
 interface LandingPageProps {
   onStart: () => void;
@@ -15,12 +15,21 @@ export function LandingPage({ onStart }: LandingPageProps) {
           </div>
           <span className="font-display text-xl font-semibold text-[#1b4332]">Tourist Guide</span>
         </div>
-        <button
-          onClick={onStart}
-          className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#2d6a4f] hover:text-[#1b4332] transition-colors"
-        >
-          Start Planning <ArrowRight className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-4">
+          <a
+            href="/all_states.csv"
+            download="all_states.csv"
+            className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#4a5d52] hover:text-[#2d6a4f] transition-colors"
+          >
+            <Download className="w-4 h-4" /> Download Data
+          </a>
+          <button
+            onClick={onStart}
+            className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-[#2d6a4f] hover:text-[#1b4332] transition-colors"
+          >
+            Start Planning <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
       </header>
 
       {/* Hero */}
@@ -123,6 +132,15 @@ export function LandingPage({ onStart }: LandingPageProps) {
           >
             Plan My Trip <ArrowRight className="w-5 h-5" />
           </button>
+          <div className="mt-5">
+            <a
+              href="/all_states.csv"
+              download="all_states.csv"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#40916c] hover:text-[#1b4332] transition-colors underline underline-offset-4"
+            >
+              <Download className="w-4 h-4" /> Download all_states.csv (71 destinations, 30 states)
+            </a>
+          </div>
         </div>
       </section>
 
