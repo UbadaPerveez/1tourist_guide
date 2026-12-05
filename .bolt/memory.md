@@ -2,20 +2,21 @@
 
 ## Product intent & audience
 
-- Karnataka (India) travel destination recommender that fights overtourism by surfacing hidden gems and less-crowded alternatives.
-- Travelers select: region, trip length, budget, group size, experiences (with priority), and travel month.
-- Ranks 18 real Karnataka destinations against user inputs and presents scored results with explanations.
+- Travel destination recommender that fights overtourism by surfacing hidden gems and less-crowded alternatives (originally Karnataka-focused).
+- Users select: region, trip length, budget, group size, experiences (with priority), and travel month.
+- Ranks real destinations against inputs and presents scored results with explanations.
+- Scope is expanding: per-state destination datasets are being generated for states beyond Karnataka.
 
 ## Brand personality & voice
 
-- Sustainability-conscious travel guide; encourages分散 tourism and visiting places in-season.
+- Sustainability-conscious travel guide; encourages dispersing tourism and visiting places in-season.
 - Explanatory tone: every recommendation shows *why* via score breakdowns, badges, and "Why we recommended this" sections.
-- Practical and trustworthy, oriented toward production-quality UX.
+- Practical, honest, and trustworthy — flags estimated data as such rather than presenting it as authoritative.
 
 ## Visual design & UX direction
 
 - Card-based result list; each card shows badges ("Hidden Gem"), crowd-level indicator, and seasonal tag ("In season" / "Off-season in [month]").
-- Detail pages include score breakdown bars for each component, best-months listing, and recommendation rationale.
+- Detail pages include score breakdown bars per component, best-months listing, and recommendation rationale.
 - Top pick prominently displays seasonal score bar.
 - Aesthetic must be beautiful and non-cookie-cutter, production-worthy.
 - Stack: Vite + React, JSX, Tailwind CSS, Lucide React icons; `@/` alias → `src/`.
@@ -23,15 +24,19 @@
 ## Decisions, constraints & rationale
 
 - Scoring formula components (current weights): hidden-gem 25%, sustainability 15%, seasonal fit 10%, remainder on crowd pressure and quality.
-- Seasonal fit scoring: full marks when travel month is in a destination's best months; partial credit for adjacent months; zero for off-season (place drops in rank).
-- All 18 destinations already had best-months data in the database; seasonal logic was added to ranking rather than new data.
-- Weights were rebalanced from prior values to accommodate the new seasonal component.
-- No extra UI/theme packages installed; only lucide-react for icons.
+- Seasonal fit: full marks when travel month is in a destination's best months; partial credit for adjacent months; zero for off-season (rank drops).
+- Original 18 Karnataka destinations had best-months data; seasonal logic added to ranking, not new data.
+- No extra UI/theme packages; only lucide-react for icons.
 - Build must pass (`vite build`) after every change.
+
+- **Data exports (current work):** Generated 30 per-state CSVs in `data-exports/csv/` (71 destinations, ~3 per state, 1–2 for small UTs), deliberately excluding Karnataka, Kerala, Uttarakhand, Andhra Pradesh, Himachal Pradesh, and Lakshadweep per user request.
+- CSVs share the 16-column schema of the destinations table (name, district, region, description, image, experience tags, cost tier, popularity/quality/sustainability scores, 12-month crowd pressure, best months, coordinates, daily cost, two lower-crowd alternatives) so they can later be loaded into Supabase as-is.
+- Non-Karnataka states use newly written starter data: scores, costs, coordinates are reasonable estimates needing verification; photos are license-free Pexels links. Nothing added to the app itself.
 
 ## Open questions & assumptions
 
-- Only 18 destinations currently — scope for expansion unclear.
-- Seasonal fit relies on accuracy of the pre-existing best-months field per destination.
-- More destinations may need to be added (user flagged "places need to be added").
-- Regions, experiences, and budget tiers are assumed predefined; mapping logic not yet detailed in memory.
+- Karnataka app still uses its original 18 destinations; whether/when other states' data gets ingested is undecided.
+- Accuracy of newly authored state data (scores, costs, coordinates) is unverified — user should review and refine.
+- Destination counts are small (3/state); expansion on request.
+- Seasonal fit relies on accuracy of best-months fields.
+- Regions, experiences, and budget tiers assumed predefined; mapping logic not detailed in memory.
