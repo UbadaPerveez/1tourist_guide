@@ -4,6 +4,8 @@ import { records as karnataka } from './karnataka.mjs';
 import { records as north } from './states-north.mjs';
 import { records as westEast } from './states-west-east.mjs';
 import { records as southEast } from './states-south-east.mjs';
+import { records as batch1 } from './expand-batch1.mjs';
+import { records as batch2 } from './expand-batch2.mjs';
 import { writeStateCsvs } from './lib.mjs';
 
 const EXCLUDED = new Set([
@@ -15,7 +17,7 @@ const EXCLUDED = new Set([
   'Lakshadweep',
 ]);
 
-const all = [...karnataka, ...north, ...westEast, ...southEast].filter(
+const all = [...karnataka, ...north, ...westEast, ...southEast, ...batch1, ...batch2].filter(
   (r) => !EXCLUDED.has(r.state)
 );
 
