@@ -138,7 +138,7 @@ export function LandingPage({ onStart }: LandingPageProps) {
               download="all_states.csv"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[#40916c] hover:text-[#1b4332] transition-colors underline underline-offset-4"
             >
-              <Download className="w-4 h-4" /> Download all_states.csv (71 destinations, 30 states)
+              <Download className="w-4 h-4" /> Download all_states.csv (221 destinations, 30 states)
             </a>
           </div>
         </div>
