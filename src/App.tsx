@@ -10,6 +10,7 @@ import { DetailPage } from '@/components/DetailPage';
 import { buildRegionOptions } from '@/lib/regions';
 import type { TripPreferences } from '@/types';
 
+
 type Screen = 'landing' | 'states' | 'form' | 'results' | 'itinerary' | 'detail';
 
 export default function App() {

@@ -1,0 +1,21 @@
+{
+  "name": "Tourist Guide INDIA",
+  "short_name": "Tourist Guide",
+  "description": "Discover hidden gems and plan infinite trips across India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06271d",
+  "theme_color": "#06271d",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

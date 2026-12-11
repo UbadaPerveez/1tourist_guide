@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRef } from 'react';
 import { PREFERENCE_VIDEOS } from "../lib/preferenceVideos" ;
 import { Mail, MessageCircle } from 'lucide-react';
+import { InstallAppModal } from "@/components/InstallAppModal" ;
 
 interface LandingPageProps {
   onStart: () => void;
@@ -280,6 +281,7 @@ export function LandingPage({ onStart }: LandingPageProps) {
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const currentVideo = PREFERENCE_VIDEOS[activeVideoIndex];
   const [showEnquiry, setShowEnquiry] = useState(false);
+  const [showInstallModal, setShowInstallModal] = useState(false);
    // Auto-cycles smoothly through your preference videos every 15 seconds
   useEffect(() => {
     if (PREFERENCE_VIDEOS.length <= 1) return;
@@ -318,9 +320,13 @@ export function LandingPage({ onStart }: LandingPageProps) {
       {/* Header */}
       <header className="px-6 py-5 flex items-center justify-between max-w-7xl mx-auto">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 bg-[#2d6a4f] rounded-xl flex items-center justify-center shadow-sm">
-            <Compass className="w-6 h-6 text-white" />
-          </div>
+          
+          <img
+  src="/logo.png"
+  alt="TG Logo"
+  className="w-10 h-10 rounded-xl object-cover border border-emerald-400/50 shadow-sm"
+/>
+
           <span className="font-display text-xl font-semibold text-[#1b4332]">Tourist Guide</span>
         </div>
         <button
@@ -464,7 +470,29 @@ export function LandingPage({ onStart }: LandingPageProps) {
           Sustainable Tourism Recommendation &bull; India
         </p>
       </footer>
+      
+    
+      {/* 👇 PASTE YOUR FLOATING BUTTON & MODAL RIGHT HERE */}
+      {/* Floating Bottom-Left TG Logo Button (Landing Page Only) */}
+      <button
+        type="button"
+        onClick={() => setShowInstallModal(true)}
+        title="Install Tourist Guide App"
+        className="fixed bottom-6 left-6 z-40 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border-2 border-emerald-400/60 bg-[#06271d] shadow-2xl transition-transform duration-200 hover:scale-105 active:scale-95"
+      >
+        <img
+          src="/logo.png"
+          alt="Install Tourist Guide App"
+          className="h-full w-full object-cover"
+        />
+      </button>
 
+      {/* Bottom-Sheet Install Modal */}
+      <InstallAppModal
+        isOpen={showInstallModal}
+        onClose={() => setShowInstallModal(false)}
+      />
+     
         </div>
     </div>
   );
