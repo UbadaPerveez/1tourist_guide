@@ -2,6 +2,7 @@ import { Mountain, ArrowRight, Compass, Leaf, TrendingDown, Sparkles } from 'luc
 import { useState, useEffect } from 'react';
 import { useRef } from 'react';
 import { PREFERENCE_VIDEOS } from "../lib/preferenceVideos" ;
+import { Mail, MessageCircle } from 'lucide-react';
 
 interface LandingPageProps {
   onStart: () => void;
@@ -278,6 +279,7 @@ function RankingStackSection() {
 export function LandingPage({ onStart }: LandingPageProps) {
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const currentVideo = PREFERENCE_VIDEOS[activeVideoIndex];
+  const [showEnquiry, setShowEnquiry] = useState(false);
    // Auto-cycles smoothly through your preference videos every 15 seconds
   useEffect(() => {
     if (PREFERENCE_VIDEOS.length <= 1) return;
@@ -415,9 +417,54 @@ export function LandingPage({ onStart }: LandingPageProps) {
         </div>
       </section>
 
-      <footer className="text-center py-6 text-sm text-[#4a5d52]/60">
-        Sustainable Tourism Recommendation · India
-        </footer>
+            <footer className="relative z-10 border-t border-white/15 py-8 text-center text-sm text-gray-200">
+        <div className="mb-4 flex flex-col items-center">
+          <button
+            type="button"
+            onClick={() => setShowEnquiry((prev) => !prev)}
+            className="rounded-full border border-emerald-400/50 bg-emerald-600/80 px-5 py-2 text-sm font-semibold text-white shadow-md backdrop-blur-md transition hover:bg-emerald-500"
+          >
+            {showEnquiry ? "Close Enquiries" : "Any Query?"}
+          </button>
+
+          {showEnquiry && (
+            <div className="mt-4 w-full max-w-sm rounded-2xl border border-white/20 bg-black/75 p-5 text-white shadow-xl backdrop-blur-lg">
+              <p className="text-base font-semibold text-emerald-300">
+                @Tourist-Guide
+              </p>
+              <p className="mt-0.5 text-xs text-gray-300">
+                For any enquiry or feedback, reach out:
+              </p>
+
+              <div className="mt-4 flex flex-col gap-2.5">
+                <a
+  href="https://mail.google.com/mail/?view=cm&fs=1&to=edufun53@gmail.com&su=Tourist%20Guide%20Enquiry"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="flex items-center justify-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/25"
+>
+  <Mail className="h-4 w-4 text-red-400" />
+  <span>MAIL</span>
+</a>
+                <a
+                  href="https://wa.me/919886557853"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600/90 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-500"
+                >
+                  <MessageCircle className="h-4 w-4 text-white" />
+                  <span>WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <p className="text-gray-300">
+          Sustainable Tourism Recommendation &bull; India
+        </p>
+      </footer>
+
         </div>
     </div>
   );
