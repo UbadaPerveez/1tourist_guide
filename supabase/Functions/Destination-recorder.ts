@@ -2,19 +2,39 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { EdgeTTS } from "npm:node-edge-tts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://tourist-guide-rust.vercel.app",
+];
 
 Deno.serve(async (req) => {
-  // Handle browser preflight requests
+  const origin = req.headers.get("origin") || "";
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": allowedOrigins.includes(origin) ? origin : allowedOrigins[0],
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  };
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  if (!allowedOrigins.includes(origin)) {
+    return new Response(JSON.stringify({ error: "Unauthorized origin" }), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const { placeId, script } = await req.json();
+
+    if (!placeId || !script || script.length > 3000) {
+      return new Response(JSON.stringify({ error: "Invalid placeId or script" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const fileName = `${placeId}.mp3`;
 
     const supabase = createClient(
