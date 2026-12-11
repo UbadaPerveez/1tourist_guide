@@ -12,11 +12,13 @@ import {
   ChevronRight,
   RotateCcw,
   Navigation,
-  Sun,
+  Map as MapIcon,
 } from 'lucide-react';
 import type { Destination, TripPreferences, RankedDestination, ScoreBreakdown } from '@/types';
 import { rankDestinations } from '@/lib/ranking';
 import { EXPERIENCE_LABELS, MONTH_NAMES } from '@/types';
+import { NearbyPlaces } from '@/components/NearbyPlaces';
+import { ListenButton } from '@/components/ListenButton';
 
 interface DetailPageProps {
   destination: Destination;
@@ -25,6 +27,7 @@ interface DetailPageProps {
   onBack: () => void;
   onSelectDestination: (id: string) => void;
   onStartOver: () => void;
+  onChangeState?: () => void;
 }
 
 export function DetailPage({
@@ -34,6 +37,7 @@ export function DetailPage({
   onBack,
   onSelectDestination,
   onStartOver,
+  onChangeState,
 }: DetailPageProps) {
   // Re-rank to get the scores for this destination
   const ranked = rankDestinations(allDestinations, preferences);
@@ -66,12 +70,22 @@ export function DetailPage({
           >
             <ArrowLeft className="w-4 h-4" /> Back to Results
           </button>
-          <button
-            onClick={onStartOver}
-            className="flex items-center gap-1.5 text-sm font-medium text-[#4a5d52] hover:text-[#1b4332] transition-colors"
-          >
-            <RotateCcw className="w-4 h-4" /> Start Over
-          </button>
+          <div className="flex items-center gap-4">
+            {onChangeState && (
+              <button
+                onClick={onChangeState}
+                className="flex items-center gap-1.5 text-sm font-medium text-[#2d6a4f] hover:text-[#1b4332] transition-colors"
+              >
+                <MapIcon className="w-4 h-4" /> Change state
+              </button>
+            )}
+            <button
+              onClick={onStartOver}
+              className="flex items-center gap-1.5 text-sm font-medium text-[#4a5d52] hover:text-[#1b4332] transition-colors"
+            >
+              <RotateCcw className="w-4 h-4" /> Start Over
+            </button>
+          </div>
         </div>
       </header>
 
@@ -83,6 +97,11 @@ export function DetailPage({
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        {dest.image_credit && (
+          <div className="absolute top-3 right-4 max-w-[70%] truncate rounded bg-black/40 px-2 py-0.5 text-[11px] text-white/90">
+            {dest.image_credit}
+          </div>
+        )}
 
         <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
           <div className="max-w-4xl mx-auto">
@@ -94,13 +113,15 @@ export function DetailPage({
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold text-white mb-1.5">{dest.name}</h1>
             <div className="flex items-center gap-1.5 text-white/90 text-sm">
-              <MapPin className="w-4 h-4" /> {dest.district} · {dest.region} · Karnataka
+              <MapPin className="w-4 h-4" /> {dest.district} · {dest.region} · {dest.state}
             </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-6 py-8">
+        <ListenButton destination={dest} />
+
         {/* Score summary card */}
         <div className="bg-white rounded-3xl p-6 shadow-md border border-[#b7e4c7]/40 mb-6 animate-fade-in-up">
           <div className="flex items-center justify-between mb-5">
@@ -113,7 +134,7 @@ export function DetailPage({
 
           {/* Formula display */}
           <div className="bg-[#f0f7f0] rounded-xl p-4 mb-5 font-mono text-xs text-[#4a5d52]">
-            {scores.final_score.toFixed(1)} = (0.35 × {scores.preference_match.toFixed(1)}) + (0.25 × {scores.appreciation_gap.toFixed(1)}) + (0.15 × {scores.sustainability_score.toFixed(1)}) − (0.15 × {scores.crowd_pressure.toFixed(1)}) + (0.10 × {scores.seasonal_fit.toFixed(1)})
+            {scores.final_score.toFixed(1)} = (0.35 × {scores.preference_match.toFixed(1)}) + (0.30 × {scores.appreciation_gap.toFixed(1)}) + (0.20 × {scores.sustainability_score.toFixed(1)}) − (0.15 × {scores.crowd_pressure.toFixed(1)})
           </div>
 
           {/* Component bars */}
@@ -131,7 +152,7 @@ export function DetailPage({
               value={scores.appreciation_gap}
               color="bg-[#40916c]"
               icon={<Eye className="w-4 h-4" />}
-              weight="25%"
+              weight="30%"
               description={`Quality ${dest.quality_score} − (Popularity ${dest.popularity_score} / 2), normalized`}
             />
             <BigScoreBar
@@ -139,20 +160,8 @@ export function DetailPage({
               value={scores.sustainability_score}
               color="bg-[#52b788]"
               icon={<Leaf className="w-4 h-4" />}
-              weight="15%"
+              weight="20%"
               description="Eco-infrastructure, community involvement, carrying capacity"
-            />
-            <BigScoreBar
-              label={`Seasonal Fit — ${MONTH_NAMES[preferences.travelMonth - 1]}`}
-              value={scores.seasonal_fit}
-              color="bg-[#d4a017]"
-              icon={<Sun className="w-4 h-4" />}
-              weight="10%"
-              description={
-                scores.in_season
-                  ? `${MONTH_NAMES[preferences.travelMonth - 1]} is one of the best months to visit`
-                  : `Best months: ${dest.best_months.map((m) => MONTH_NAMES[Number(m) - 1].slice(0, 3)).join(', ')}`
-              }
             />
             <BigScoreBar
               label="Crowd Pressure"
@@ -293,6 +302,8 @@ export function DetailPage({
           </div>
         )}
 
+        <NearbyPlaces destinationId={dest.id} />
+
         {/* Actions */}
         <div className="flex gap-3 pt-4">
           <button
@@ -421,13 +432,6 @@ function RecommendationReason({
   // Sustainability
   if (scores.sustainability_score >= 7) {
     reasons.push(`Strong sustainability profile (${scores.sustainability_score}/10) — eco-conscious infrastructure and community involvement make this a responsible choice.`);
-  }
-
-  // Seasonal fit
-  if (scores.in_season) {
-    reasons.push(`${MONTH_NAMES[prefs.travelMonth - 1]} falls within this destination's best months (${dest.best_months.map((m) => MONTH_NAMES[Number(m) - 1].slice(0, 3)).join(', ')}) — you'll experience it at its finest.`);
-  } else {
-    reasons.push(`${MONTH_NAMES[prefs.travelMonth - 1]} is off-season here. The best months are ${dest.best_months.map((m) => MONTH_NAMES[Number(m) - 1].slice(0, 3)).join(', ')} — consider shifting your dates or choosing a seasonally better destination.`);
   }
 
   // Crowd pressure

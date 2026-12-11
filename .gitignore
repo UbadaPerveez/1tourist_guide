@@ -21,3 +21,7 @@ dist-ssr
 *.sln
 *.sw?
 .env
+coordinate-check.csv
+image-check.csv
+image-updates.sql
+safe-image-updates.sql
