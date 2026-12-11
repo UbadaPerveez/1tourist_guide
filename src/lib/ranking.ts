@@ -122,6 +122,28 @@ function calcCrowdPressure(dest: Destination, travelMonth: number): number {
 }
 
 /**
+ * COMPONENT 5: Seasonal Fit (0–10)
+ *
+ * Measures whether the user's travel month is a good time for this
+ * destination, using its best_months data. Off-season visits are heavily
+ * penalized (monsoon at a beach, dry season at a waterfall, etc.) so
+ * recommendations stay seasonally sensible.
+ */
+function calcSeasonalFit(dest: Destination, travelMonth: number): { score: number; inSeason: boolean } {
+  const monthKey = String(travelMonth);
+  if (dest.best_months.includes(monthKey)) {
+    return { score: 10, inSeason: true };
+  }
+  // Adjacent month to any best month = shoulder season
+  const adjacent = dest.best_months.some((m) => {
+    const mm = Number(m);
+    const diff = Math.abs(mm - travelMonth);
+    return Math.min(diff, 12 - diff) === 1;
+  });
+  return { score: adjacent ? 4 : 0, inSeason: false };
+}
+
+/**
  * Determine the badge for a destination based on its appreciation gap.
  */
 function getBadge(appreciationGap: number, popularity: number): ScoreBreakdown['badge'] {
@@ -153,9 +175,10 @@ function getCostFit(dest: Destination, prefs: TripPreferences): boolean {
  * Combines all four components into a final score using the formula:
  *
  *   final_score = (0.35 × preference_match)
- *               + (0.30 × appreciation_gap)
- *               + (0.20 × sustainability_score)
+ *               + (0.25 × appreciation_gap)
+ *               + (0.15 × sustainability_score)
  *               - (0.15 × crowd_pressure)
+ *               + (0.10 × seasonal_fit)
  *
  * All components are normalized to 0–10 before combining.
  * The crowd_pressure term is SUBTRACTED because higher crowd pressure
@@ -170,18 +193,22 @@ export function rankDestinations(
     const appreciationGap = calcAppreciationGap(dest);
     const sustainability = calcSustainability(dest);
     const crowdPressure = calcCrowdPressure(dest, prefs.travelMonth);
+    const { score: seasonalFit, inSeason } = calcSeasonalFit(dest, prefs.travelMonth);
 
     const finalScore =
       (0.35 * preferenceMatch) +
-      (0.30 * appreciationGap) +
-      (0.20 * sustainability) -
-      (0.15 * crowdPressure);
+      (0.25 * appreciationGap) +
+      (0.15 * sustainability) -
+      (0.15 * crowdPressure) +
+      (0.10 * seasonalFit);
 
     const scores: ScoreBreakdown = {
       preference_match: preferenceMatch,
       appreciation_gap: appreciationGap,
       sustainability_score: sustainability,
       crowd_pressure: crowdPressure,
+      seasonal_fit: seasonalFit,
+      in_season: inSeason,
       final_score: Math.round(Math.max(0, finalScore) * 10) / 10,
       badge: getBadge(appreciationGap, dest.popularity_score),
       crowd_level: getCrowdLevel(crowdPressure),
