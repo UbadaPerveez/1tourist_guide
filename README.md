@@ -1,6 +1,6 @@
 # Tourist Guide — Sustainable Karnataka Tourism
 
-An AI-based tourism recommendation app that surfaces under-recognized Karnataka destinations instead of just popular hotspots.
+An AI-based tourism recommendation app that surfaces under-recognized destinations of INDIA instead of just popular hotspots.
 
 ## Prerequisites
 

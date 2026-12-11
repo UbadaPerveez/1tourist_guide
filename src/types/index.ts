@@ -3,6 +3,7 @@ export interface Destination {
   name: string;
   district: string;
   region: string;
+  state: string;
   description: string;
   image_url: string;
   experience_tags: string[];
@@ -17,6 +18,7 @@ export interface Destination {
   estimated_daily_cost: number;
   nearby_alternatives: { name: string; reason: string }[];
   created_at: string;
+  image_credit?: string | null;
 }
 
 export type ExperienceType =

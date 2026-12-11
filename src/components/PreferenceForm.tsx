@@ -21,6 +21,10 @@ import {
 interface PreferenceFormProps {
   onSubmit: (prefs: TripPreferences) => void;
   onBack: () => void;
+  regions?: string[];
+  stateName?: string;
+  /** Answers to start with (used when the user switches state). */
+  initialPreferences?: TripPreferences;
 }
 
 const ALL_EXPERIENCES = Object.keys(EXPERIENCE_LABELS) as ExperienceType[];
@@ -35,14 +39,20 @@ const EXPERIENCE_ICONS: Record<ExperienceType, string> = {
   spiritual: '🛕',
 };
 
-export function PreferenceForm({ onSubmit, onBack }: PreferenceFormProps) {
+export function PreferenceForm({
+  onSubmit,
+  onBack,
+  regions = KARNATAKA_REGIONS,
+  stateName = 'Karnataka',
+  initialPreferences,
+}: PreferenceFormProps) {
   const [step, setStep] = useState(0);
-  const [region, setRegion] = useState('Surprise me');
-  const [duration, setDuration] = useState(3);
-  const [budget, setBudget] = useState<BudgetTier>('medium');
-  const [travelers, setTravelers] = useState(2);
-  const [experiences, setExperiences] = useState<ExperienceType[]>([]);
-  const [travelMonth, setTravelMonth] = useState(11);
+  const [region, setRegion] = useState(initialPreferences?.region ?? 'Surprise me');
+  const [duration, setDuration] = useState(initialPreferences?.duration ?? 3);
+  const [budget, setBudget] = useState<BudgetTier>(initialPreferences?.budget ?? 'medium');
+  const [travelers, setTravelers] = useState(initialPreferences?.travelers ?? 2);
+  const [experiences, setExperiences] = useState<ExperienceType[]>(initialPreferences?.experiences ?? []);
+  const [travelMonth, setTravelMonth] = useState(initialPreferences?.travelMonth ?? 11);
 
   const totalSteps = 5;
   const canProceed = step === 0 || step === 1 || step === 2 || step === 3 || (step === 4 && experiences.length > 0 && travelMonth > 0);
@@ -105,7 +115,7 @@ export function PreferenceForm({ onSubmit, onBack }: PreferenceFormProps) {
           onClick={onBack}
           className="flex items-center gap-1.5 text-sm font-medium text-[#4a5d52] hover:text-[#1b4332] transition-colors"
         >
-          <ChevronLeft className="w-4 h-4" /> Home
+          <ChevronLeft className="w-4 h-4" /> Change state
         </button>
         <div className="text-sm font-medium text-[#4a5d52]">
           Step {step + 1} of {totalSteps}
@@ -129,9 +139,9 @@ export function PreferenceForm({ onSubmit, onBack }: PreferenceFormProps) {
       {/* Form content */}
       <div className="max-w-2xl mx-auto px-6 pb-32">
         {step === 0 && (
-          <FormStep key="step-0" icon={<MapPin className="w-7 h-7" />} title="Where do you want to go?" subtitle="Pick a region within Karnataka, or let us surprise you.">
+          <FormStep key="step-0" icon={<MapPin className="w-7 h-7" />} title="Where do you want to go?" subtitle={`Pick a region within ${stateName}, or let us surprise you.`}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {KARNATAKA_REGIONS.map((r) => (
+              {regions.map((r) => (
                 <button
                   key={r}
                   onClick={() => setRegion(r)}
@@ -321,14 +331,26 @@ export function PreferenceForm({ onSubmit, onBack }: PreferenceFormProps) {
           >
             <ChevronLeft className="w-4 h-4" /> Back
           </button>
-          <button
-            onClick={handleNext}
-            disabled={!stepValid()}
-            className="flex items-center gap-1.5 px-6 py-3 bg-[#2d6a4f] text-white font-medium rounded-full hover:bg-[#1b4332] transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {step === totalSteps - 1 ? 'See Results' : 'Continue'}
-            <ChevronRight className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {initialPreferences && step < totalSteps - 1 && experiences.length > 0 && (
+              <button
+                onClick={() =>
+                  onSubmit({ region, duration, budget, travelers, experiences, travelMonth })
+                }
+                className="px-4 py-2.5 text-sm font-medium text-[#2d6a4f] border-2 border-[#2d6a4f] rounded-full hover:bg-[#f0f7f0] transition-colors"
+              >
+                See results now
+              </button>
+            )}
+            <button
+              onClick={handleNext}
+              disabled={!stepValid()}
+              className="flex items-center gap-1.5 px-6 py-3 bg-[#2d6a4f] text-white font-medium rounded-full hover:bg-[#1b4332] transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {step === totalSteps - 1 ? 'See Results' : 'Continue'}
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

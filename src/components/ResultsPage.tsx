@@ -13,6 +13,7 @@ import {
   Info,
   Calendar,
   Wallet,
+  Map as MapIcon,
 } from 'lucide-react';
 import type { Destination, TripPreferences, RankedDestination, ScoreBreakdown } from '@/types';
 import { rankDestinations, filterByRegion } from '@/lib/ranking';
@@ -23,6 +24,8 @@ interface ResultsPageProps {
   preferences: TripPreferences;
   onSelectDestination: (id: string) => void;
   onStartOver: () => void;
+  onChangeState?: () => void;
+  onSwitchView?: () => void;
 }
 
 export function ResultsPage({
@@ -30,6 +33,8 @@ export function ResultsPage({
   preferences,
   onSelectDestination,
   onStartOver,
+  onChangeState,
+  onSwitchView,
 }: ResultsPageProps) {
   const [showFormula, setShowFormula] = useState(false);
 
@@ -45,14 +50,37 @@ export function ResultsPage({
       {/* Header */}
       <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-lg border-b border-[#b7e4c7]/40 px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <button
-            onClick={onStartOver}
-            className="flex items-center gap-1.5 text-sm font-medium text-[#4a5d52] hover:text-[#1b4332] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Start Over
-          </button>
-          <div className="text-sm text-[#4a5d52]">
-            <span className="font-medium text-[#2d6a4f]">{ranked.length}</span> destinations ranked
+          <div className="flex items-center gap-4">
+            <button
+              onClick={onStartOver}
+              className="flex items-center gap-1.5 text-sm font-medium text-[#4a5d52] hover:text-[#1b4332] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" /> Start Over
+            </button>
+            {onChangeState && (
+              <button
+                onClick={onChangeState}
+                className="flex items-center gap-1.5 text-sm font-medium text-[#2d6a4f] hover:text-[#1b4332] transition-colors"
+              >
+                <MapIcon className="w-4 h-4" /> Change state
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:block text-sm text-[#4a5d52]">
+              <span className="font-medium text-[#2d6a4f]">{ranked.length}</span> destinations ranked
+            </div>
+            {preferences.duration >= 5 && onSwitchView && (
+              <div className="flex rounded-full border border-[#b7e4c7] overflow-hidden text-sm font-medium">
+                <span className="px-3 py-1.5 bg-[#2d6a4f] text-white">Ranked list</span>
+                <button
+                  onClick={onSwitchView}
+                  className="px-3 py-1.5 bg-white text-[#2d6a4f] hover:bg-[#f0f7f0] transition-colors"
+                >
+                  Trip plan
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -135,7 +163,7 @@ function PrefChip({ icon, label }: { icon: React.ReactNode; label: string }) {
   );
 }
 
-function BadgePill({ badge }: { badge: ScoreBreakdown['badge'] }) {
+export function BadgePill({ badge }: { badge: ScoreBreakdown['badge'] }) {
   const styles: Record<ScoreBreakdown['badge'], string> = {
     'Hidden Gem': 'bg-[#b7e4c7] text-[#1b4332] border-[#2d6a4f]',
     'Popular Choice': 'bg-[#fef3c7] text-[#92400e] border-[#b45309]',
@@ -153,7 +181,7 @@ function BadgePill({ badge }: { badge: ScoreBreakdown['badge'] }) {
   );
 }
 
-function CrowdIndicator({ level, score }: { level: ScoreBreakdown['crowd_level']; score: number }) {
+export function CrowdIndicator({ level, score }: { level: ScoreBreakdown['crowd_level']; score: number }) {
   const styles: Record<ScoreBreakdown['crowd_level'], string> = {
     Low: 'bg-[#d4e9d4] text-[#2d6a4f]',
     Medium: 'bg-[#fef3c7] text-[#92400e]',
